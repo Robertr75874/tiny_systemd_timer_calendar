@@ -26,3 +26,10 @@ Systemd timer expressions are compact and human-friendly, but they are not Pytho
 Weekday ranges wrap around. `fri..mon` means Friday, Saturday, Sunday, and Monday, not an empty set. The parser expands wrap-around ranges into the corresponding integer tuple, and the tests pin that behaviour down.
 
 A second edge: a spec with no second field iterates minute by minute, while a spec with an explicit second iterates second by second. This is a deliberate choice to avoid yielding 60 times more datetimes than the caller asked for when the seconds are not constrained.
+
+## Design notes
+
+The window stores values eagerly rather than keeping running aggregates. Running
+sums drift with floating point over long streams, and recomputing from a small
+buffer is cheap enough that the drift is not worth the speed.
+
